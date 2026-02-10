@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open When Treasure Box</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(to bottom, #FDF5E6, #FFF8E7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 20px;
+  }
+
+  h2 { margin-top: 10px; text-align: center; }
+  p { text-align: center; margin: 5px 0 20px 0; }
+
+  /* Treasure box */
+  .box-container {
+    position: relative;
+    width: 260px;
+    height: 180px;
+    perspective: 1000px;
+  }
+
+  .box {
+    width: 100%;
+    height: 100%;
+    background: #5C3A21;
+    border-radius: 8px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    transition: transform 0.5s ease;
+  }
+
+  .box.open {
+    transform: rotateX(-15deg);
+  }
+
+  .lid {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 40%;
+    background: #6B4226;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    transform-origin: top;
+    transition: transform 0.5s ease;
+    z-index: 2;
+  }
+
+  .box.open .lid {
+    transform: rotateX(-90deg);
+  }
+
+  .letters {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.5s;
+  }
+
+  .box.open .letters {
+    opacity: 1;
+  }
+
+  .letter {
+    width: 90px;
+    height: 60px;
+    background: #FFF8E7;
+    border: 2px solid #D4AF37;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    text-align: center;
+    font-size: 12px;
+    padding: 5px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+  }
+
+  .letter:hover {
+    transform: translateY(-5px);
+  }
+
+  /* Overlay for envelope & letter */
+  .letter-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(253,245,230,0.95);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .letter-overlay.active {
+    display: flex;
+  }
+
+  .envelope {
+    width: 250px;
+    height: 150px;
+    background: #FFF8E7;
+    border: 2px solid #D4AF37;
+    border-radius: 4px;
+    position: relative;
+    transform-origin: top;
+    overflow: hidden;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.2);
+    cursor: default;
+  }
+
+  .envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: #FFF8E7;
+    border-bottom: 2px solid #D4AF37;
+    transform-origin: top;
+    transition: transform 0.7s ease;
+    z-index: 2;
+  }
+
+  .envelope.open .envelope-flap {
+    transform: rotateX(-180deg);
+  }
+
+  .letter-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #5C3A21;
+    padding: 15px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateY(150px);
+    opacity: 0;
+    transition: transform 0.7s ease, opacity 0.7s ease;
+    text-align: left;
+  }
+
+  .letter-text.visible {
+    transform: translate(-50%, -50%) translateY(0);
+    opacity: 1;
+  }
+
+  .close-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    background: #D4AF37;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .watermark {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    color: rgba(92,58,33,0.5);
+    z-index: 100;
+  }
+
+  @media(max-width: 400px){
+    .box-container { width: 200px; height: 140px; }
+    .letter { width: 70px; height: 50px; font-size: 11px; }
+    .envelope { width: 200px; height: 120px; }
+    .letter-text { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Open When Treasure Box</h2>
+<p>Tap the box to open your letters 🏺</p>
+
+<div class="box-container">
+  <div class="box" id="box">
+    <div class="lid"></div>
+    <div class="letters">
+      <div class="letter" data-letter="sad">Open when you’re sad</div>
+      <div class="letter" data-letter="miss">Open when you miss me</div>
+      <div class="letter" data-letter="lonely">Open when you feel lonely</div>
+      <div class="letter" data-letter="mad">Open when you’re mad at me</div>
+      <div class="letter" data-letter="birthday">Open on your birthday</div>
+      <div class="letter" data-letter="wedding">Open on our wedding day</div>
+      <div class="letter" data-letter="graduate">Open when you graduate</div>
+      <div class="letter" data-letter="job">Open when you get that job</div>
+      <div class="letter" data-letter="doubt">Open when you doubt yourself</div>
+      <div class="letter" data-letter="sleep">Open when you can’t sleep</div>
+    </div>
+  </div>
+</div>
+
+<div class="letter-overlay" id="overlay">
+  <div class="envelope" id="envelope">
+    <div class="envelope-flap"></div>
+    <div class="letter-text" id="letterText"></div>
+  </div>
+  <button class="close-btn" id="closeBtn">Close Letter</button>
+</div>
+
+<div class="watermark">🏹Cupidcrafted</div>
+
+<script>
+const box = document.getElementById('box');
+const overlay = document.getElementById('overlay');
+const letterText = document.getElementById('letterText');
+const closeBtn = document.getElementById('closeBtn');
+const envelope = document.getElementById('envelope');
+
+const letters = {
+  sad: "Hey love,\n\nI know today might feel heavy. Remember, it’s okay to feel this way. Close your eyes, breathe, and know I’m with you in every beat of your heart. 💛",
+  miss: "I miss you too. Imagine my arms around you, my favorite hug just for you. You are never alone.",
+  lonely: "Loneliness is temporary. I’m sending you this letter as a little reminder: I see you, I care, and I love you endlessly.",
+  mad: "I know I upset you. I’m sorry. I’m learning, I’m growing, and I want to make it right. Please forgive me, love. ❤️",
+  birthday: "Happy Birthday, my love! Another year, another reason to celebrate YOU. May this year bring endless joy and laughter.",
+  wedding: "Today, I vow to love you forever. Through every laugh, every tear, every adventure. Thank you for choosing me.",
+  graduate: "I’m so proud of you! Every late night and every effort paid off. You did it—you’re unstoppable. 🎓",
+  job: "Congratulations! This is just the start of amazing things coming your way. Go shine bright, superstar! ✨",
+  doubt: "Hey, don’t forget who you are. You are strong. You are loved. You are capable of incredible things.",
+  sleep: "Close your eyes, love. Let my words be your lullaby tonight. Dream of us, dream of adventures, dream of happiness. 🌙"
+};
+
+box.addEventListener('click', () => {
+  box.classList.toggle('open');
+});
+
+document.querySelectorAll('.letter').forEach(l => {
+  l.addEventListener('click', e => {
+    const key = e.currentTarget.dataset.letter;
+    letterText.textContent = letters[key];
+    envelope.classList.remove('open');
+    letterText.classList.remove('visible');
+    overlay.classList.add('active');
+
+    // small delay before opening flap and showing letter
+    setTimeout(() => {
+      envelope.classList.add('open');
+      setTimeout(() => {
+        letterText.classList.add('visible');
+      }, 700);
+    }, 200);
+  });
+});
+
+closeBtn.addEventListener('click', () => {
+  overlay.classList.remove('active');
+  envelope.classList.remove('open');
+  letterText.classList.remove('visible');
+});
+</script>
+
+</body>
+</html>
