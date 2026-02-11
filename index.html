@@ -131,44 +131,57 @@
     overflow: hidden;
     box-shadow: 0 6px 10px rgba(0,0,0,0.2);
     cursor: default;
-  }
+  } 
+ .envelope {
+  width: 92%;
+  max-width: 420px;
+  height: 75vh;              /* Tall portrait paper */
+  background: #FFF8E7;
+  border: 2px solid #C9A2FF;
+  border-radius: 8px;
+  position: relative;
+  transform-origin: top;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
-  .envelope-flap {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 50%;
-    background: #FFF8E7;
-    border-bottom: 2px solid #C9A2FF;
-    transform-origin: top;
-    transition: transform 0.7s ease;
-    z-index: 2;
-  }
+/* Flap stays at the top like an envelope */
+.envelope-flap {
+  height: 80px;
+  background: #FFF8E7;
+  border-bottom: 2px solid #C9A2FF;
+  transform-origin: top;
+  transition: transform 0.7s ease;
+  z-index: 2;
+}
 
-  .envelope.open .envelope-flap {
-    transform: rotateX(-180deg);
-  }
+.envelope.open .envelope-flap {
+  transform: rotateX(-180deg);
+}
 
-  .letter-text {
-    font-family: 'Dancing Script', cursive;
-    font-size: 18px;
-    line-height: 1.5;
-    color: #4B0082;
-    padding: 15px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) translateY(150px);
-    opacity: 0;
-    transition: transform 0.7s ease, opacity 0.7s ease;
-    text-align: left;
-  }
+/* This is now a full readable paper */
+.letter-text {
+  flex: 1;
+  padding: 20px;
+  font-family: 'Dancing Script', cursive;
+  font-size: 20px;
+  line-height: 1.7;
+  color: #4B0082;
+  overflow-y: auto;          /* Scrolls like a paper */
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  text-align: left;
+  background: #FFF8E7;
+}
 
-  .letter-text.visible {
-    transform: translate(-50%, -50%) translateY(0);
-    opacity: 1;
-  }
+.letter-text.visible {
+  opacity: 1;
+}
+
+  
 
   .close-btn {
     margin-top: 20px;
